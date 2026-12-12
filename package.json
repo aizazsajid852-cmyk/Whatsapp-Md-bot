@@ -8,6 +8,9 @@
     "pm2": "pm2 start ecosystem.config.js",
     "dev": "nodemon index.js"
   },
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "@whiskeysockets/baileys": "^7.0.0-rc10",
     "axios": "^1.6.0",
