@@ -9,16 +9,62 @@ const path = require('path');
 const axios = require('axios');
 const TelegramBot = require('node-telegram-bot-api');
 
-const {
-    default: makeWASocket,
-    useMultiFileAuthState,
-    DisconnectReason,
-    fetchLatestBaileysVersion,
-    makeCacheableSignalKeyStore,
-    jidNormalizedUser,
-    Browsers,
-    delay
-} = require('@whiskeysockets/baileys');
+// ========================================
+// BAILEYS V7 - ESM COMPATIBILITY FIX
+// ========================================
+
+let makeWASocket;
+let useMultiFileAuthState;
+let DisconnectReason;
+let fetchLatestBaileysVersion;
+let makeCacheableSignalKeyStore;
+let jidNormalizedUser;
+let Browsers;
+let delay;
+
+let baileysLoaded = false;
+
+async function loadBaileys() {
+    if (baileysLoaded) return;
+
+    const baileys = await import('@whiskeysockets/baileys');
+
+    makeWASocket =
+        baileys.default || baileys.makeWASocket;
+
+    useMultiFileAuthState =
+        baileys.useMultiFileAuthState;
+
+    DisconnectReason =
+        baileys.DisconnectReason;
+
+    fetchLatestBaileysVersion =
+        baileys.fetchLatestBaileysVersion;
+
+    makeCacheableSignalKeyStore =
+        baileys.makeCacheableSignalKeyStore;
+
+    jidNormalizedUser =
+        baileys.jidNormalizedUser;
+
+    Browsers =
+        baileys.Browsers;
+
+    delay =
+        baileys.delay;
+
+    if (
+        !makeWASocket ||
+        !useMultiFileAuthState ||
+        !fetchLatestBaileysVersion
+    ) {
+        throw new Error('Baileys module exports could not be loaded.');
+    }
+
+    baileysLoaded = true;
+
+    console.log('[Baileys] ESM module loaded successfully.');
+}
 
 const P = require('pino');
 const { OpenAI } = require('openai');
