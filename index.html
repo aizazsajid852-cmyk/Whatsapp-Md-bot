@@ -356,25 +356,36 @@ footer{
  const phone=$('phone');
  let iti=null;
 
- if(window.intlTelInput){
-  iti=window.intlTelInput(phone,{
-   initialCountry:'pk',
-   separateDialCode:true,
-   nationalMode:true,
-   preferredCountries:['pk','in','us','gb','sa','ae'],
-   loadUtils:()=>import(
-    'https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js'
-   )
-  });
-
-  // Show the actual country/territory count from the installed library
-  const countries=iti.getCountryData();
-  $('countryCount').textContent=
-   '🌍 '+countries.length+' countries and territories available · Search by country name or dial code';
- }else{
-  $('countryCount').textContent=
-   'Country selector could not load. Check your internet connection.';
+ // Country selector. Any failure here must NOT stop the pairing button
+ // or the socket connection from being set up.
+ try{
+  if(window.intlTelInput){
+   iti=window.intlTelInput(phone,{
+    initialCountry:'pk',
+    separateDialCode:true,
+    nationalMode:true,
+    preferredCountries:['pk','in','us','gb','sa','ae'],
+    loadUtils:()=>import(
+     'https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js'
+    )
+   });
+  }
+ }catch(e){
+  iti=null;
+  log('Country selector error: '+e.message);
  }
+
+ // Country count (global helper lives on intlTelInputGlobals, not on the instance).
+ let countText='Country selector could not load. Type your number with country code, e.g. +92...';
+ try{
+  if(iti){
+   const count=window.intlTelInputGlobals.getCountryData().length;
+   countText='🌍 '+count+' countries and territories available · Search by country name or dial code';
+  }
+ }catch(e){
+  countText='Country list ready · Choose your country from the flag menu';
+ }
+ $('countryCount').textContent=countText;
 
  const socket=window.io?io({
   transports:['websocket','polling']
