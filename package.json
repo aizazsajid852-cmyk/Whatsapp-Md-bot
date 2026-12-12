@@ -1,3 +1,4 @@
+
 {
   "name": "hacker-47-galaxy-bot",
   "version": "1.0.0",
@@ -9,7 +10,7 @@
     "dev": "nodemon index.js"
   },
   "engines": {
-    "node": "22.x"
+    "node": "20.x"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "^7.0.0-rc10",
