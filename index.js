@@ -27,31 +27,40 @@ let baileysLoaded = false;
 async function loadBaileys() {
     if (baileysLoaded) return;
 
-    const baileys = await import('@whiskeysockets/baileys');
+    const mod = await import('@whiskeysockets/baileys');
+
+    // CommonJS builds (v6): mod.default is the whole exports object.
+    // ESM builds (v7): mod.default may be the makeWASocket function.
+    // Resolve every export from whichever object actually holds it.
+    const B =
+        (mod.default && typeof mod.default === 'object' && mod.default.makeWASocket)
+            ? mod.default
+            : mod;
 
     makeWASocket =
-        baileys.default || baileys.makeWASocket;
+        B.makeWASocket ||
+        (typeof mod.default === 'function' ? mod.default : undefined);
 
     useMultiFileAuthState =
-        baileys.useMultiFileAuthState;
+        B.useMultiFileAuthState;
 
     DisconnectReason =
-        baileys.DisconnectReason;
+        B.DisconnectReason;
 
     fetchLatestBaileysVersion =
-        baileys.fetchLatestBaileysVersion;
+        B.fetchLatestBaileysVersion;
 
     makeCacheableSignalKeyStore =
-        baileys.makeCacheableSignalKeyStore;
+        B.makeCacheableSignalKeyStore;
 
     jidNormalizedUser =
-        baileys.jidNormalizedUser;
+        B.jidNormalizedUser;
 
     Browsers =
-        baileys.Browsers;
+        B.Browsers;
 
     delay =
-        baileys.delay;
+        B.delay;
 
     if (
         !makeWASocket ||
@@ -529,6 +538,9 @@ class BotSession {
         this.isInitializing = true;
 
         try {
+            // Load the ESM-compatible Baileys exports before first use.
+            await loadBaileys();
+
             fs.ensureDirSync(this.authPath);
 
             const { version } = await fetchLatestBaileysVersion();
