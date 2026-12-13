@@ -1280,7 +1280,7 @@ class BotSession {
                                     try {
                                         await this.sock.sendMessage(from, {
                                             image: {
-                                                url: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663698541092/uprxgTnNpCYepGCv.png'
+                                                url: 'https://i.ibb.co/BV0rG5XT/file-00000000bc348211a1ad565625081ff1.png'
                                             },
                                             caption: menuText
                                         }, { quoted: msg });
